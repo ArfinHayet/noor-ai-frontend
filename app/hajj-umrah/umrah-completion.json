@@ -1,0 +1,26 @@
+{
+  "en": {
+    "title": "Shave your head or trim your hair",
+    "location": "Makkah",
+    "instruction": "After Sa‘i, men shave their heads (halq) or shorten their hair (taqsir). Women trim the ends of their hair.",
+    "note": "This completes Umrah and ends the state of ihram."
+  },
+  "bn": {
+    "title": "মাথা মুণ্ডন করুন বা চুল ছোট করুন",
+    "location": "মক্কা",
+    "instruction": "সাঈ শেষ করার পর পুরুষেরা মাথা মুণ্ডন করেন (হালক) বা চুল ছোট করেন (তাকসির)। নারীরা চুলের ডগা ছাঁটেন।",
+    "note": "এর মাধ্যমে উমরাহ সম্পন্ন হয় এবং ইহরামের বিধিনিষেধ শেষ হয়।"
+  },
+  "ur": {
+    "title": "سر منڈوائیں یا بال چھوٹے کروائیں",
+    "location": "مکہ",
+    "instruction": "سعی کے بعد مرد سر منڈواتے ہیں (حلق) یا بال چھوٹے کرواتے ہیں (تقصیر)۔ خواتین بالوں کے سرے تراشتی ہیں۔",
+    "note": "اس سے عمرہ مکمل ہو جاتا ہے اور احرام کی پابندیاں ختم ہو جاتی ہیں۔"
+  },
+  "ar": {
+    "title": "احلق رأسك أو قصّر شعرك",
+    "location": "مكة",
+    "instruction": "بعد السعي يحلق الرجال رؤوسهم أو يقصّرون شعرهم، وتقصّر النساء من أطراف شعرهن.",
+    "note": "بهذا تتم العمرة ويحصل التحلل من الإحرام."
+  }
+}

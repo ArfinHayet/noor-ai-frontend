@@ -6,23 +6,49 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLocale } from "@/context/LocaleContext";
 import { useTheme } from "@/context/ThemeContext";
 import steps from "./steps.json";
+import localizedSteps from "./localized-steps.json";
+import umrahCompletion from "./umrah-completion.json";
 import styles from "./PilgrimageGuide.module.css";
 
 const tabs = ["hajj", "umrah"];
 const MotionArticle = motion.article;
 const dragBounds = { left: 0, right: 0 };
 const still = { x: 0, opacity: 1 };
+const numberLocales = { ar: "ar-u-nu-arab", ur: "ur-u-nu-arabext" };
+const hajjHaircutIndex = 8;
 
-function HajjCarousel() {
+function getGuideSteps(tab, lang) {
+  const translated = localizedSteps[lang];
+  const hajj = translated ? steps.map((step, index) => ({ ...step, ...translated[index] })) : steps;
+  if (tab === "hajj") return hajj;
+
+  const [ihram, tawaf, sai] = hajj;
+  return [
+    ihram,
+    tawaf,
+    { ...sai, note: undefined },
+    { ...hajj[hajjHaircutIndex], ...umrahCompletion[lang] },
+  ];
+}
+
+function GuideCarousel({ tab }) {
+  const { lang, dir, t } = useLocale();
   const [{ index, direction }, setStep] = useState({ index: 0, direction: 1 });
   const reduceMotion = useReducedMotion();
-  const step = steps[index];
+  const isHajj = tab === "hajj";
+  const deck = getGuideSteps(tab, lang);
+  const step = deck[index];
   const isFirst = index === 0;
-  const isLast = index === steps.length - 1;
+  const isLast = index === deck.length - 1;
+  const forward = dir === "rtl" ? -1 : 1;
+  const { format } = new Intl.NumberFormat(numberLocales[lang] ?? lang);
+  const stepNumber = format(index + 1);
+  const total = format(deck.length);
+  const stepLabel = t("pilgrimageStepCount").replace("{step}", stepNumber).replace("{total}", total);
 
   function goTo(requestedIndex) {
     setStep((current) => {
-      const target = Math.max(0, Math.min(steps.length - 1, requestedIndex));
+      const target = Math.max(0, Math.min(deck.length - 1, requestedIndex));
       if (target === current.index) return current;
       return { index: target, direction: Math.sign(target - current.index) };
     });
@@ -30,14 +56,14 @@ function HajjCarousel() {
 
   function handleDragEnd(_, { offset }) {
     if (Math.abs(offset.x) >= 48 && Math.abs(offset.x) > 1.5 * Math.abs(offset.y)) {
-      goTo(index + (offset.x < 0 ? 1 : -1));
+      goTo(index + (offset.x < 0 ? forward : -forward));
     }
   }
 
   function handleNavigationKey(event) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    goTo(index + (event.key === "ArrowRight" ? 1 : -1));
+    goTo(index + (event.key === "ArrowRight" ? forward : -forward));
   }
 
   const variants = {
@@ -47,26 +73,28 @@ function HajjCarousel() {
   };
 
   return (
-    <div className={styles.carousel} lang="en" dir="ltr">
+    <div className={styles.carousel}>
       <header>
-        <p className={styles.eyebrow}>Hajj Tamattuʿ</p>
-        <h2 className={styles.heading}>Hajj, step by step</h2>
+        {isHajj && <p className={styles.eyebrow}>{t("pilgrimageHajjType")}</p>}
+        <h2 className={styles.heading}>{t(isHajj ? "hajjGuideTitle" : "umrahGuideTitle")}</h2>
       </header>
 
       <label className={styles.jump}>
-        <span>Go to step</span>
+        <span>{t("pilgrimageGoToStep")}</span>
         <select value={index} onChange={(event) => goTo(Number(event.target.value))}>
-          {steps.map(({ image, title }, position) => (
-            <option key={image} value={position}>{position + 1}. {title}</option>
+          {deck.map(({ image, title }, position) => (
+            <option key={image} value={position}>
+              {format(position + 1)}. {title}
+            </option>
           ))}
         </select>
       </label>
 
       <div className={styles.deck}>
-        <AnimatePresence initial={false} mode="wait" custom={direction}>
+        <AnimatePresence initial={false} mode="wait" custom={direction * forward}>
           <MotionArticle
             key={step.image}
-            custom={direction}
+            custom={direction * forward}
             variants={variants}
             initial="enter"
             animate="active"
@@ -83,7 +111,7 @@ function HajjCarousel() {
               <Image src={step.image} alt={step.alt} width={358} height={358} unoptimized draggable={false} />
             </div>
             <div className={styles.copy}>
-              <p className={styles.eyebrow}>{step.date}</p>
+              <p className={styles.eyebrow}>{isHajj ? step.date : stepLabel}</p>
               <h3 className={styles.cardTitle}>{step.title}</h3>
               <p className={styles.location}>{step.location}</p>
               <p className={styles.instruction}>{step.instruction}</p>
@@ -93,40 +121,25 @@ function HajjCarousel() {
         </AnimatePresence>
       </div>
 
-      <nav className={styles.navigation} aria-label="Hajj card navigation" onKeyDown={handleNavigationKey}>
+      <nav className={styles.navigation} aria-label={t("pilgrimageNavigation")} onKeyDown={handleNavigationKey}>
         <button type="button" disabled={isFirst} onClick={() => goTo(index - 1)}>
-          <span aria-hidden="true">←</span> Previous
+          <span aria-hidden="true" dir="ltr">{forward === 1 ? "←" : "→"}</span> {t("pilgrimagePrevious")}
         </button>
-        <span className={styles.count} aria-hidden="true">{index + 1} / {steps.length}</span>
+        <span className={styles.count} aria-hidden="true" dir="ltr">
+          <bdi dir="ltr">{stepNumber}</bdi> / <bdi dir="ltr">{total}</bdi>
+        </span>
         <button type="button" disabled={isLast} onClick={() => goTo(index + 1)}>
-          Next <span aria-hidden="true">→</span>
+          {t("pilgrimageNext")} <span aria-hidden="true" dir="ltr">{forward === 1 ? "→" : "←"}</span>
         </button>
       </nav>
       <div className={styles.progress} aria-hidden="true">
-        {steps.map(({ image }, position) => (
+        {deck.map(({ image }, position) => (
           <span key={image} data-complete={position <= index ? "" : undefined} />
         ))}
       </div>
       <p className={styles.srOnly} role="status">
-        Step {index + 1} of {steps.length}. {step.title}.
+        {stepLabel}. {step.title}.
       </p>
-    </div>
-  );
-}
-
-function UmrahGuide() {
-  return (
-    <div className={styles.umrah} lang="en" dir="ltr">
-      <h2 className={styles.heading}>Umrah, step by step</h2>
-      <ol className={styles.umrahSteps}>
-        {steps.slice(0, 3).map(({ image, title, instruction, note }) => (
-          <li key={image}>
-            <h3>{title}</h3>
-            <p>{instruction}</p>
-            {note && <p className={styles.note}>{note}</p>}
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }
@@ -135,7 +148,7 @@ export default function PilgrimageGuide() {
   const [selected, setSelected] = useState(0);
   const tabRefs = useRef([]);
   const id = useId();
-  const { dir, t } = useLocale();
+  const { lang, dir, font, t } = useLocale();
   const { dark, theme } = useTheme();
 
   function handleTabKey(event, index) {
@@ -167,12 +180,15 @@ export default function PilgrimageGuide() {
   return (
     <div
       className={styles.page}
+      lang={lang}
+      dir={dir}
       style={{
         colorScheme: dark ? "dark" : "light",
+        fontFamily: font,
+        "--guide-heading-font": lang === "en" ? "Georgia, serif" : font,
         "--guide-bg": theme.bg,
         "--guide-surface": theme.bgSec,
         "--guide-raised": theme.bgTer,
-        "--guide-hover": theme.bgHov,
         "--guide-line": theme.borderMed,
         "--guide-text": theme.text,
         "--guide-muted": theme.textSec,
@@ -207,9 +223,8 @@ export default function PilgrimageGuide() {
             role="tabpanel"
             aria-labelledby={`${id}-${tab}-tab`}
             hidden={selected !== index}
-            tabIndex={tab === "umrah" ? 0 : undefined}
           >
-            {tab === "hajj" ? <HajjCarousel /> : <UmrahGuide />}
+            <GuideCarousel tab={tab} />
           </div>
         ))}
       </div>

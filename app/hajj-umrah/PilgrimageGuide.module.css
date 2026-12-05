@@ -45,15 +45,13 @@
   color: var(--guide-accent);
 }
 
-.carousel,
-.umrah {
+.carousel {
   display: grid;
   gap: 13px;
   padding: clamp(12px, 3.3cqi, 22px);
   border: 1px solid var(--guide-line);
   border-radius: 24px;
   background: var(--guide-bg);
-  font-family: "DM Sans", system-ui, sans-serif;
   line-height: 1.45;
 }
 
@@ -68,7 +66,7 @@
 .heading,
 .cardTitle {
   margin-top: 4px;
-  font-family: Georgia, serif;
+  font-family: var(--guide-heading-font);
   font-weight: 700;
   line-height: 1.08;
   letter-spacing: -0.035em;
@@ -81,6 +79,22 @@
 
 .cardTitle {
   font-size: clamp(1.55rem, 5cqi, 2.2rem);
+}
+
+.page[lang="ur"] :is(.heading, .cardTitle) {
+  line-height: 1.65;
+}
+
+.page[lang="ur"] :is(.copy, .jump) {
+  line-height: 1.9;
+}
+
+.page[lang="ur"] .instruction {
+  line-height: inherit;
+}
+
+.page:not([lang="en"]) :is(.heading, .cardTitle, .eyebrow) {
+  letter-spacing: normal;
 }
 
 .jump {
@@ -223,30 +237,7 @@
   background: var(--guide-accent);
 }
 
-.umrahSteps {
-  display: grid;
-  gap: 16px;
-  padding: 16px 16px 16px 36px;
-  border: 1px solid var(--guide-line);
-  border-radius: 16px;
-  background: var(--guide-surface);
-}
-
-.umrahSteps li {
-  padding-inline-start: 4px;
-}
-
-.umrahSteps li::marker {
-  color: var(--guide-accent);
-  font-weight: 700;
-}
-
-.umrahSteps h3 {
-  margin-block-end: 4px;
-  font-size: 1rem;
-}
-
-.page :is(button, select, [role="tabpanel"]):focus-visible {
+.page :is(button, select):focus-visible {
   outline: 2px solid var(--guide-accent);
   outline-offset: 3px;
 }
