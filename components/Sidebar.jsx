@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { id: "chat", key: "chat", Icon: Icons.Chat },
   { id: "prayer", key: "prayerTitle", Icon: Icons.Prayer },
   { id: "dua", key: "dua", Icon: Icons.Book },
+  { id: "hajj-umrah", key: "hajjUmrah", Icon: Icons.Globe },
   { id: "about", key: "about", Icon: Icons.Info },
   { id: "settings", key: "settings", Icon: Icons.Settings },
 ];
@@ -127,6 +128,7 @@ export function Sidebar() {
               key={id}
               href={`/${id}`}
               className="sidebar-item"
+              aria-current={active ? "page" : undefined}
               onClick={() => setSidebarOpen(false)}
               style={{
                 display: "flex",

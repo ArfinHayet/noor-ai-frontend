@@ -12,6 +12,7 @@ const NAV_ITEMS = [
   { id: "chat", key: "chat" },
   { id: "prayer", key: "prayerTitle" },
   { id: "dua", key: "dua" },
+  { id: "hajj-umrah", key: "hajjUmrah" },
   { id: "about", key: "about" },
   { id: "settings", key: "settings" },
   { id: "faq", key: "faq" },

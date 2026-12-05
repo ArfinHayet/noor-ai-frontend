@@ -1,0 +1,104 @@
+[
+  {
+    "title": "Enter ihram for Umrah",
+    "date": "Before Hajj",
+    "location": "Miqat",
+    "alt": "Two pilgrims in white approach an arched entrance among palms and sand dunes.",
+    "instruction": "At or before the miqat, make the intention for Umrah, enter the sacred state of ihram and begin reciting the Talbiyah.",
+    "note": "The miqat is the designated boundary on your route to Makkah.",
+    "image": "/hajj-umrah/step-01.webp"
+  },
+  {
+    "title": "Perform Tawaf",
+    "date": "Before Hajj",
+    "location": "Masjid al-Haram · Makkah",
+    "alt": "Pilgrims circle the black and gold Kaaba in a bright mosque courtyard.",
+    "instruction": "Walk seven counterclockwise circuits around the Kaaba, beginning and counting each circuit at the Black Stone.",
+    "image": "/hajj-umrah/step-02.webp"
+  },
+  {
+    "title": "Walk between Safa and Marwah",
+    "date": "Before Hajj",
+    "location": "Masjid al-Haram · Makkah",
+    "alt": "Pilgrims walk through the brightly lit arched Safa–Marwah gallery.",
+    "instruction": "Perform sa‘i by walking seven one-way trips, from Safa to Marwah and back, ending at Marwah.",
+    "note": "Then shave or trim your hair to finish Umrah and exit ihram. Women trim their hair.",
+    "image": "/hajj-umrah/step-03.webp"
+  },
+  {
+    "title": "Enter ihram for Hajj and go to Mina",
+    "date": "8 Dhul Hijjah",
+    "location": "Makkah → Mina",
+    "alt": "A pilgrim looks out across the white tents of Mina and the surrounding hills.",
+    "instruction": "Enter ihram again, this time intending Hajj, from where you are staying in Makkah. Recite the Talbiyah, then go to Mina for prayers and an overnight stay.",
+    "image": "/hajj-umrah/step-04.webp"
+  },
+  {
+    "title": "Spend the day at Arafah",
+    "date": "9 Dhul Hijjah",
+    "location": "Arafah",
+    "alt": "Pilgrims pray at the foot of the rocky hill at Arafah under an afternoon sun.",
+    "instruction": "Go to Arafah and spend the afternoon within its boundaries in prayer and supplication until sunset.",
+    "note": "Being present at Arafah is called wuquf and is an essential rite of Hajj.",
+    "image": "/hajj-umrah/step-05.webp"
+  },
+  {
+    "title": "Spend the night at Muzdalifah",
+    "date": "Night of 9–10 Dhul Hijjah",
+    "location": "Arafah → Muzdalifah",
+    "alt": "Pilgrims rest under a crescent moon beside a small pile of pebbles.",
+    "instruction": "After sunset, travel to Muzdalifah. Pray Maghrib and Isha there and stay overnight, subject to applicable allowances. You can collect small pebbles for the stoning rites.",
+    "image": "/hajj-umrah/step-06.webp"
+  },
+  {
+    "title": "Stone Jamrat al-Aqabah",
+    "date": "10 Dhul Hijjah · Eid al-Adha",
+    "location": "Mina",
+    "alt": "A pilgrim tosses one pebble toward the curved Jamarat wall in Mina.",
+    "instruction": "Return to Mina and throw seven small pebbles, one at a time, at Jamrat al-Aqabah, the largest of the three Jamarat.",
+    "image": "/hajj-umrah/step-07.webp"
+  },
+  {
+    "title": "Offer the Hajj sacrifice",
+    "date": "10 Dhul Hijjah · Eid al-Adha",
+    "location": "Mina",
+    "alt": "A pilgrim kneels beside a sheep in a green landscape.",
+    "instruction": "Offer the hady, the sacrifice for Hajj Tamattuʿ, or arrange for it to be carried out on your behalf.",
+    "image": "/hajj-umrah/step-08.webp"
+  },
+  {
+    "title": "Shave or trim your hair",
+    "date": "10 Dhul Hijjah · Eid al-Adha",
+    "location": "Mina",
+    "alt": "A seated pilgrim has his hair trimmed.",
+    "instruction": "Men shave or trim their hair, and women trim theirs. In this sequence, this marks the first release from ihram.",
+    "image": "/hajj-umrah/step-09.webp"
+  },
+  {
+    "title": "Perform Tawaf al-Ifadah and Sa‘i",
+    "date": "10 Dhul Hijjah or later",
+    "location": "Masjid al-Haram · Makkah",
+    "alt": "Pilgrims circle the Kaaba in the warm daylight.",
+    "instruction": "Perform Tawaf al-Ifadah with seven circuits around the Kaaba. Then perform the sa‘i for Hajj with seven trips between Safa and Marwah.",
+    "note": "You can also perform these rites after the days in Mina.",
+    "image": "/hajj-umrah/step-10.webp"
+  },
+  {
+    "title": "Stone all three Jamarat",
+    "date": "11–12 Dhul Hijjah · 13th if staying",
+    "location": "Mina",
+    "alt": "Pilgrims walk through the shaded, multi-level Jamarat Bridge.",
+    "instruction": "Each day, throw seven pebbles at each Jamrah, starting with the smallest, then the middle, then al-Aqabah.",
+    "note": "You may leave Mina before sunset on the 12th. If you stay another night, repeat the rite on the 13th.",
+    "image": "/hajj-umrah/step-11.webp"
+  },
+  {
+    "title": "Perform the Farewell Tawaf",
+    "date": "Before departure",
+    "location": "Masjid al-Haram · Makkah",
+    "alt": "Pilgrims face the Kaaba at twilight beneath a softly lit arch.",
+    "instruction": "After completing the other rites, perform Tawaf al-Wadaʿ with seven circuits around the Kaaba before leaving Makkah.",
+    "note": "Women who are menstruating or experiencing postpartum bleeding are excused from this farewell rite.",
+    "image": "/hajj-umrah/step-12.webp"
+  }
+]

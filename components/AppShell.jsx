@@ -14,6 +14,7 @@ const NAV_ITEMS = [
   { id: "chat", key: "chat" },
   { id: "prayer", key: "prayerTitle" },
   { id: "dua", key: "dua" },
+  { id: "hajj-umrah", key: "hajjUmrah" },
   { id: "about", key: "about" },
   { id: "settings", key: "settings" },
   { id: "faq", key: "faq" },
@@ -29,9 +30,9 @@ export function AppShell({ children }) {
   const pathname = usePathname();
   const activeSection = pathname === "/" ? "chat" : pathname.slice(1);
 
-  const { lang, t } = useLocale();
+  const { t } = useLocale();
   const { dark, theme } = useTheme();
-  const { sidebarOpen, setSidebarOpen, isDesktop } = useUi();
+  const { sidebarOpen, setSidebarOpen } = useUi();
   const { clearChat } = useChat();
 
   const appRootRef = useRef(null);
