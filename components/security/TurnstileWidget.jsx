@@ -6,13 +6,16 @@ import { useTheme } from "@/context/ThemeContext";
 
 const TURNSTILE_SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
+/** @param {{ siteKey: string, onVerify: (token: string) => void, resetKey: number, compact?: boolean, size?: "normal" | "compact" | "flexible", fullPage?: boolean, appearance?: string, action?: string, statusText?: string }} props */
 export function TurnstileWidget({
   siteKey,
   onVerify,
   resetKey,
   compact = false,
+  size = compact ? "compact" : "normal",
   fullPage = false,
   appearance = "always",
+  action = undefined,
   statusText = "Verifying...",
 }) {
   const { dark, theme } = useTheme();
@@ -20,7 +23,22 @@ export function TurnstileWidget({
   const widgetIdRef = useRef(null);
   const [turnstileReady, setTurnstileReady] = useState(false);
   const [verifiedResetKey, setVerifiedResetKey] = useState(null);
+  const [fitsFlexible, setFitsFlexible] = useState(null);
   const isVerified = verifiedResetKey === resetKey;
+  const flexible = size === "flexible";
+  const widgetSize = flexible && fitsFlexible === false ? "compact" : size;
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!flexible || !container) return undefined;
+
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      if (width > 0) setFitsFlexible(width >= 300);
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [flexible, fullPage, siteKey]);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -47,7 +65,9 @@ export function TurnstileWidget({
   useEffect(() => {
     const turnstile = window.turnstile;
 
-    if (!turnstileReady || !siteKey || !containerRef.current || !turnstile) return undefined;
+    if (!turnstileReady || !siteKey || !containerRef.current || !turnstile || (flexible && fitsFlexible === null)) {
+      return undefined;
+    }
 
     if (widgetIdRef.current !== null) {
       turnstile.remove(widgetIdRef.current);
@@ -57,8 +77,9 @@ export function TurnstileWidget({
     widgetIdRef.current = turnstile.render(containerRef.current, {
       sitekey: siteKey,
       theme: dark ? "dark" : "light",
-      size: compact ? "compact" : "normal",
+      size: widgetSize,
       appearance,
+      ...(action ? { action } : {}),
       callback: (token) => {
         setVerifiedResetKey(resetKey);
         onVerify(token);
@@ -79,7 +100,7 @@ export function TurnstileWidget({
         widgetIdRef.current = null;
       }
     };
-  }, [appearance, compact, dark, onVerify, resetKey, turnstileReady, siteKey]);
+  }, [action, appearance, dark, flexible, fitsFlexible, onVerify, resetKey, turnstileReady, siteKey, widgetSize]);
 
   if (!siteKey) {
     return (
@@ -119,7 +140,7 @@ export function TurnstileWidget({
           >
             {statusText}
           </div>
-          <div ref={containerRef} />
+          <div ref={containerRef} style={flexible ? { width: "100%" } : undefined} />
         </div>
       </>
     );
@@ -131,13 +152,14 @@ export function TurnstileWidget({
       <div
         ref={containerRef}
         style={{
-          minHeight: isVerified ? 0 : compact ? 58 : 65,
-          display: isVerified ? "none" : "flex",
+          minHeight: isVerified ? 0 : widgetSize === "compact" ? (flexible ? 140 : 58) : 65,
+          display: isVerified ? "none" : flexible ? "block" : "flex",
           alignItems: "center",
-          justifyContent: compact ? "flex-start" : "center",
+          justifyContent: widgetSize === "compact" ? "flex-start" : "center",
+          lineHeight: flexible ? 0 : undefined,
           borderRadius: 8,
-          background: theme.bgTer,
-          border: `1px solid ${theme.border}`,
+          background: flexible ? undefined : theme.bgTer,
+          border: flexible ? undefined : `1px solid ${theme.border}`,
           overflow: "hidden",
         }}
       />

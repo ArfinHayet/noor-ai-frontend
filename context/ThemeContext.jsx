@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { getThemeTokens } from "@/lib/themeTokens";
 
+/** @type {import("react").Context<{ dark: boolean, setDark: import("react").Dispatch<import("react").SetStateAction<boolean>>, theme: ReturnType<typeof getThemeTokens> } | null>} */
 const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {

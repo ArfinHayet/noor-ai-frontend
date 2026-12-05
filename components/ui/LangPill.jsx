@@ -3,19 +3,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { TRANSLATIONS } from "@/lib/translations";
 import { Icons } from "@/components/islamic-chat/Icons";
-
-const LANG_OPTIONS = [
-  { code: "bn", short: "বাং", full: "বাংলা" },
-  { code: "en", short: "EN", full: "English" },
-  { code: "ur", short: "اردو", full: "اردو" },
-  { code: "ar", short: "عربي", full: "العربية" },
-];
+import { useLocale } from "@/context/LocaleContext";
 
 // Compact dropdown: shows the current language, opens a menu with all of them.
 // `openUp` flips the menu above the trigger (for the sidebar footer at the bottom of the screen).
 // `align` anchors the menu to the trigger's start or end edge — use "start" when the trigger
 // sits near the start of the screen (sidebar) so the menu grows inward instead of off-screen.
 export function LangPill({ lang, setLang, theme, setMessages, openUp = false, align = "end" }) {
+  const { targetLanguages } = useLocale();
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
 
@@ -35,7 +30,7 @@ export function LangPill({ lang, setLang, theme, setMessages, openUp = false, al
     };
   }, [open]);
 
-  const current = LANG_OPTIONS.find((o) => o.code === lang) ?? LANG_OPTIONS[0];
+  const current = targetLanguages.find((o) => o.code === lang) ?? targetLanguages[0];
 
   const selectLang = (code) => {
     setOpen(false);
@@ -107,7 +102,7 @@ export function LangPill({ lang, setLang, theme, setMessages, openUp = false, al
             animation: "fadeIn .15s ease",
           }}
         >
-          {LANG_OPTIONS.map(({ code, full }) => {
+          {targetLanguages.map(({ code, label }) => {
             const active = lang === code;
             return (
               <button
@@ -133,7 +128,7 @@ export function LangPill({ lang, setLang, theme, setMessages, openUp = false, al
                   transition: "background 0.15s, color 0.15s",
                 }}
               >
-                {full}
+                {label}
                 {active && (
                   <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M3 8.5l3.5 3.5L13 5" />

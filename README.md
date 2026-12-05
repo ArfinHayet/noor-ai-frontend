@@ -149,3 +149,65 @@ https://www.noorai.online/sitemap.xml
 ## Notes
 
 Noor AI is an educational assistant. Islamic answers can include generated content and should be verified against qualified scholarship for personal rulings, fatwas, or sensitive religious matters.
+
+## NoorAI Live — Khutbah Translator
+
+Set `NEXT_PUBLIC_KHUTBAH_ENABLED=true` and use the existing
+`NEXT_PUBLIC_TURNSTILE_SITE_KEY`. Start the enabled backend first. To develop
+locally, set `NEXT_PUBLIC_KHUTBAH_API_BASE_URL=http://localhost:3000/api/v1` and
+run the frontend on another port, for example `npm run dev -- --port 3001`.
+Open `/khutbah` on localhost or HTTPS. Rebuild when changing a public
+environment variable. The backend README describes migration and quota setup.
+
+The translation picker uses the app-wide language catalog and shows languages
+advertised by the Khutbah backend. It defaults to the app language when
+available and keeps the selection fixed for each recording.
+
+The translator stores a random browser token in `localStorage` on first use
+so the daily 30-minute allowance still applies after a network switch. A
+recording can last up to 30 minutes within the available allowance.
+
+The page keeps microphone audio in a bounded memory queue. Offline recovery
+works while the page remains open. Pause freezes the listening timer and
+holds buffered audio until Resume or Stop and finish. Background recording
+depends on browser and device behavior. A detected interruption marks the missing time and the page
+provides an explicit Resume control. Optional transcript retention is available
+only when enabled by the server and chosen before recording. Access to an
+opted-in transcript stays in the same browser tab.
+
+### QA checklist
+
+- Trigger microphone permission approval, denial, and revocation. Verify that
+  Start, Pause, Resume, Stop and Cancel release the microphone as expected.
+- Compare the Arabic and all three target languages with human-reviewed
+  transcripts of authorized Arabic sermons. Include Classical Arabic, Quran
+  recitation, fast speech, quiet speech, echo, background crowd and silence.
+- Check intentional repetitions, sentence continuation, Arabic and Urdu RTL,
+  scrolling up during incoming subtitles, Arabic visibility, clipboard, and
+  Clear confirmation.
+- On Android Chrome and mobile Safari, try network throttling, disconnection,
+  network switching, calls or device changes, screen lock, and backgrounding.
+  Verify recovery, visible gaps, and a 30–45 minute session, including stop and
+  drain. Use program or system audio fixtures only when authorized.
+- Record first-subtitle and steady-state latency, backlog and recovery, any gaps,
+  and sample translation accuracy. An API success alone cannot establish accuracy.
+
+Use `npm run test:khutbah` for deterministic audio and queue checks and
+`npm run lint` and `npm run build` for repository verification.
+
+### Automated Chromium flow
+
+Start the Nest/Postgres browser fixture described in the backend README. Run
+`npx playwright install chromium` once, then start the local frontend with:
+
+```bash
+NEXT_PUBLIC_KHUTBAH_ENABLED=true \
+NEXT_PUBLIC_KHUTBAH_API_BASE_URL=http://127.0.0.1:3148/api/v1 \
+NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA \
+npm run dev -- --hostname 127.0.0.1 --port 3147
+```
+
+Run `npm run test:khutbah:browser` in another terminal. Restart the backend
+fixture between runs to reset its responses. The test uses a synthetic browser
+audio stream and exercises the real worklet, HTTP uploads, and transcript UI.
+Use `PLAYWRIGHT_EXECUTABLE_PATH` to select an installed Chromium executable.

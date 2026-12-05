@@ -11,6 +11,7 @@ import { Sidebar } from "@/components/Sidebar";
 import { MobileHeader } from "@/components/MobileHeader";
 
 const NAV_ITEMS = [
+  ...(process.env.NEXT_PUBLIC_KHUTBAH_ENABLED === "true" ? [{ id: "khutbah", key: "khutbahTitle" }] : []),
   { id: "chat", key: "chat" },
   { id: "prayer", key: "prayerTitle" },
   { id: "dua", key: "dua" },

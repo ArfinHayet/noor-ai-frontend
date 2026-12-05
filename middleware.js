@@ -28,6 +28,10 @@ const COUNTRY_LANG_MAP = {
 const COOKIE_NAME = "detected-lang";
 
 export function middleware(request) {
+  if (request.nextUrl.pathname === "/khutbah" && process.env.NEXT_PUBLIC_KHUTBAH_ENABLED !== "true") {
+    return new NextResponse(null, { status: 404 });
+  }
+
   const response = NextResponse.next();
 
   // Only set the cookie if not already set (respect existing preference)

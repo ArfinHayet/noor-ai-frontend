@@ -7,7 +7,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { Icons } from "@/components/islamic-chat/Icons";
 import { TRANSLATIONS } from "@/lib/translations";
 
-function SettingsSection({ t, lang, setLang, theme, dark, setDark, setMessages }) {
+function SettingsSection({ t, lang, setLang, targetLanguages, theme, dark, setDark, setMessages }) {
       const groups = [
         {
           title: t("groupGeneral"),
@@ -19,12 +19,7 @@ function SettingsSection({ t, lang, setLang, theme, dark, setDark, setMessages }
               // Full language names in settings for clarity
               control: (
                 <div style={{ display: "flex", gap: 6 }}>
-                  {[
-                    { code: "bn", label: "বাংলা" },
-                    { code: "en", label: "English" },
-                    { code: "ur", label: "اردو" },
-                    { code: "ar", label: "العربية" },
-                  ].map(({ code, label }) => (
+                  {targetLanguages.map(({ code, label }) => (
                     <button
                       key={code}
                       onClick={() => {
@@ -204,7 +199,7 @@ function SettingsSection({ t, lang, setLang, theme, dark, setDark, setMessages }
 }
 
 export default function SettingsPage() {
-  const { t, lang, setLang } = useLocale();
+  const { t, lang, setLang, targetLanguages } = useLocale();
   const { theme, dark, setDark } = useTheme();
   const { setMessages } = useChat();
 
@@ -213,6 +208,7 @@ export default function SettingsPage() {
       t={t}
       lang={lang}
       setLang={setLang}
+      targetLanguages={targetLanguages}
       theme={theme}
       dark={dark}
       setDark={setDark}

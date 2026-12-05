@@ -1,8 +1,10 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { TARGET_LANGUAGES } from "@/lib/languages";
 import { TRANSLATIONS } from "@/lib/translations";
 
+/** @type {import("react").Context<{ lang: string, setLang: import("react").Dispatch<import("react").SetStateAction<string>>, t: (key: string) => string, font: string, userInitials: string, dir: "rtl" | "ltr", targetLanguages: typeof TARGET_LANGUAGES } | null>} */
 const LocaleContext = createContext(null);
 
 const FONTS = {
@@ -13,9 +15,6 @@ const FONTS = {
 };
 
 const USER_INITIALS = { bn: "আ", en: "A", ur: "ع", ar: "ع" };
-
-// Urdu and Arabic are written right-to-left
-const RTL_LANGS = ["ur", "ar"];
 
 /** Read a cookie value by name from document.cookie */
 function getCookie(name) {
@@ -41,7 +40,7 @@ export function LocaleProvider({ children }) {
     return "bn";
   });
 
-  const dir = RTL_LANGS.includes(lang) ? "rtl" : "ltr";
+  const dir = TARGET_LANGUAGES.find(({ code }) => code === lang)?.direction ?? "ltr";
 
   useEffect(() => {
     localStorage.setItem("lang", lang);
@@ -57,7 +56,7 @@ export function LocaleProvider({ children }) {
   const userInitials = USER_INITIALS[lang] ?? USER_INITIALS.en;
 
   const value = useMemo(
-    () => ({ lang, setLang, t, font, userInitials, dir }),
+    () => ({ lang, setLang, t, font, userInitials, dir, targetLanguages: TARGET_LANGUAGES }),
     [lang, setLang, t, font, userInitials, dir],
   );
 

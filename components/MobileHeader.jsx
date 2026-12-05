@@ -9,6 +9,7 @@ import { Icons } from "@/components/islamic-chat/Icons";
 import { LangPill } from "@/components/ui/LangPill";
 
 const NAV_ITEMS = [
+  ...(process.env.NEXT_PUBLIC_KHUTBAH_ENABLED === "true" ? [{ id: "khutbah", key: "khutbahTitle" }] : []),
   { id: "chat", key: "chat" },
   { id: "prayer", key: "prayerTitle" },
   { id: "dua", key: "dua" },

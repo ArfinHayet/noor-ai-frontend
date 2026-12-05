@@ -1,4 +1,4 @@
-const CACHE_NAME = "noor-ai-v2";
+const CACHE_NAME = "noor-ai-v3";
 const STATIC_ASSETS = ["/", "/favicon.png", "/manifest.json"];
 
 // Install — cache static assets
@@ -19,6 +19,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   // Skip non-GET and browser-extension requests
   if (e.request.method !== "GET" || !e.request.url.startsWith("http")) return;
+
+  if (/\/api\/v1\/khutbah(?:\/|$)/.test(new URL(e.request.url).pathname)) return;
 
   e.respondWith(
     fetch(e.request)

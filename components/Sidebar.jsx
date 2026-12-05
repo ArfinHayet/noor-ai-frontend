@@ -14,6 +14,7 @@ import { LangPill } from "@/components/ui/LangPill";
 const NAV_ITEMS = [
   { id: "chat", key: "chat", Icon: Icons.Chat },
   { id: "prayer", key: "prayerTitle", Icon: Icons.Prayer },
+  ...(process.env.NEXT_PUBLIC_KHUTBAH_ENABLED === "true" ? [{ id: "khutbah", key: "khutbahTitle", Icon: Icons.Globe }] : []),
   { id: "dua", key: "dua", Icon: Icons.Book },
   { id: "hajj-umrah", key: "hajjUmrah", Icon: Icons.Globe },
   { id: "about", key: "about", Icon: Icons.Info },
