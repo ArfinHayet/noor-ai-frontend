@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties } from "react";
 import { useLocale } from "@/context/LocaleContext";
 import { useTheme } from "@/context/ThemeContext";
 import { TurnstileWidget } from "@/components/security/TurnstileWidget";
@@ -17,6 +17,25 @@ const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const EMPTY_QUEUE: QueueState = { pendingMs: 0, pendingSince: null, processing: false, reconnecting: false, overflow: false };
 
 type Notice = { code: string; retryAt?: number };
+
+type IconButtonProps = Pick<ComponentPropsWithoutRef<"button">, "disabled" | "onClick"> & {
+  icon: string;
+  label: string;
+  primary?: boolean;
+};
+
+function IconButton({ icon, label, primary, ...props }: IconButtonProps) {
+  return (
+    <button
+      type="button"
+      className={primary ? `${styles.actionButton} ${styles.primary}` : styles.actionButton}
+      aria-label={label}
+      {...props}
+    >
+      <i className={`pi pi-${icon} ${styles.actionIcon}`} aria-hidden="true" />
+    </button>
+  );
+}
 
 const Subtitle = memo(function Subtitle({ segment, target, arabic, unclear }: {
   segment: Segment; target: AppLanguage; arabic: boolean; unclear: string;
@@ -56,6 +75,7 @@ export function KhutbahTranslator() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [challenge, setChallenge] = useState("");
   const [reset, setReset] = useState(0);
+  const [restartRequested, setRestartRequested] = useState(false);
   const [retain, setRetain] = useState(false);
   const [showArabic, setShowArabic] = useState(false);
   const [autoScroll, setAutoScroll] = useState(true);
@@ -138,9 +158,10 @@ export function KhutbahTranslator() {
 
   const canStart = status === "idle" || status === "completed" || status === "error";
   const busy = !canStart;
-  const begin = () => {
+  const begin = useCallback(() => {
     if (starting.current || active.current || !config || !target || !challenge || !online) return;
     starting.current = true;
+    setRestartRequested(false);
     setSelectedTarget(target.code);
     setLines(new Map());
     setNoSpeech(false);
@@ -167,6 +188,7 @@ export function KhutbahTranslator() {
         setLines(current => closeUnresolved(current, result?.unresolvedSegmentId));
         setChallenge("");
         setReset(current => current + 1);
+        if (!result) setRestartRequested(false);
         starting.current = false;
         // The status callback runs synchronously after finish.
         queueMicrotask(() => { if (stillCurrent()) active.current = null; });
@@ -183,7 +205,23 @@ export function KhutbahTranslator() {
     });
     active.current = session;
     void session.start(target.code, challenge, retain, config.adminArchiveNoticeVersion);
-  };
+  }, [challenge, config, online, retain, target]);
+
+  useEffect(() => {
+    if (!restartRequested || status !== "completed" || !challenge) return;
+    if (document.hidden || !online) {
+      setRestartRequested(false);
+      return;
+    }
+    begin();
+  }, [begin, challenge, online, restartRequested, status]);
+
+  function restartSession() {
+    const session = active.current;
+    if (!session || !window.confirm(copy.restartConfirm)) return;
+    setRestartRequested(true);
+    void session.stop();
+  }
 
   async function copyTranscript() {
     const text = Array.from(lines.values()).map(line => line.kind === "segment"
@@ -270,10 +308,27 @@ export function KhutbahTranslator() {
         )}
 
         <div className={styles.controls}>
-          {canStart && <button type="button" className={styles.primary} onClick={begin} disabled={!config || !target || !challenge || !online}>{copy.start}</button>}
-          {status === "listening" && <button type="button" onClick={() => void active.current?.pause()}>{copy.pause}</button>}
-          {status === "paused" && <button type="button" className={styles.primary} onClick={() => { setNotice(null); void active.current?.resume(); }}>{copy.resume}</button>}
-          {(status === "listening" || status === "paused") && <button type="button" onClick={() => void active.current?.stop()}>{copy.stop}</button>}
+          {canStart && (
+            <IconButton
+              icon={status === "idle" ? "microphone" : "replay"}
+              label={status === "idle" ? copy.start : copy.restart}
+              primary
+              onClick={begin}
+              disabled={!config || !target || !challenge || !online}
+            />
+          )}
+          {status === "listening" && (
+            <IconButton icon="pause" label={copy.pause} onClick={() => void active.current?.pause()} />
+          )}
+          {status === "paused" && (
+            <IconButton icon="play" label={copy.resume} primary onClick={() => { setNotice(null); void active.current?.resume(); }} />
+          )}
+          {(status === "listening" || status === "paused") && (
+            <>
+              <IconButton icon="stop-circle" label={copy.stop} onClick={() => void active.current?.stop()} />
+              <IconButton icon="replay" label={copy.restart} onClick={restartSession} disabled={!online} />
+            </>
+          )}
           {(status === "stopping" || status === "requesting_permission" || status === "initializing") &&
             <button type="button" onClick={() => active.current?.cancel()}>{copy.cancel}</button>}
         </div>
@@ -301,11 +356,9 @@ export function KhutbahTranslator() {
             }} />{copy.auto}</label>
           </div>
         </div>
-        <div className={`${styles.controls} ${styles.transcriptActions}`}>
-          <button type="button" className={styles.primary} disabled={!lines.size} onClick={() => void copyTranscript()}>
-            {copied ? copy.copied : copy.copy}
-          </button>
-          <button type="button" disabled={!lines.size} onClick={clearTranscript}>{copy.clear}</button>
+        <div className={styles.controls}>
+          <IconButton icon={copied ? "check" : "copy"} label={copied ? copy.copied : copy.copy} primary disabled={!lines.size} onClick={() => void copyTranscript()} />
+          <IconButton icon="trash" label={copy.clear} disabled={!lines.size} onClick={clearTranscript} />
         </div>
         <div
           className={styles.lines} ref={transcript} tabIndex={0} aria-label={copy.transcript}

@@ -6,6 +6,8 @@ const en = {
   pause: "Pause",
   resume: "Resume microphone",
   stop: "Stop and finish",
+  restart: "Start a new session",
+  restartConfirm: "Finish this session and start a new one? The new session will replace the transcript on this screen.",
   cancel: "Cancel remaining audio",
   arabic: "Show Arabic",
   auto: "Auto-scroll",
@@ -65,6 +67,8 @@ type Copy = Record<keyof typeof en, string>;
 const bn: Copy = {
   title: "NoorAI Live", subtitle: "আরবি খুতবা নিজের ভাষায় বুঝুন।", target: "অনুবাদের ভাষা",
   start: "শোনা শুরু করুন", pause: "বিরতি", resume: "মাইক্রোফোন চালু করুন", stop: "থামিয়ে শেষ করুন",
+  restart: "নতুন সেশন শুরু করুন",
+  restartConfirm: "এই সেশন শেষ করে নতুন সেশন শুরু করবেন? এই পর্দায় বর্তমান প্রতিলিপির জায়গায় নতুন সেশনের প্রতিলিপি দেখানো হবে।",
   cancel: "বাকি অডিও বাতিল করুন", arabic: "আরবি দেখান", auto: "স্বয়ংক্রিয় স্ক্রল", copy: "অনুবাদ কপি করুন",
   copied: "কপি হয়েছে", clear: "প্রতিলিপি মুছুন", clearConfirm: "এই পর্দা থেকে প্রতিলিপি মুছবেন?",
   transcript: "সরাসরি প্রতিলিপি", empty: "শোনার সময় এখানে অনুবাদ দেখা যাবে।",
@@ -100,6 +104,8 @@ const bn: Copy = {
 const ur: Copy = {
   title: "NoorAI Live", subtitle: "عربی خطبہ اپنی زبان میں سمجھیں۔", target: "ترجمے کی زبان",
   start: "سننا شروع کریں", pause: "وقفہ", resume: "مائیکروفون دوبارہ چلائیں", stop: "روک کر مکمل کریں",
+  restart: "نیا سیشن شروع کریں",
+  restartConfirm: "کیا یہ سیشن ختم کر کے نیا سیشن شروع کریں؟ اس اسکرین پر موجودہ متن کی جگہ نئے سیشن کا متن دکھایا جائے گا۔",
   cancel: "باقی آڈیو منسوخ کریں", arabic: "عربی دکھائیں", auto: "خودکار اسکرول", copy: "ترجمہ کاپی کریں",
   copied: "کاپی ہو گیا", clear: "متن صاف کریں", clearConfirm: "اس اسکرین سے متن صاف کریں؟",
   transcript: "براہ راست متن", empty: "سنتے وقت ترجمہ یہاں دکھائی دے گا۔",
@@ -136,6 +142,8 @@ const ur: Copy = {
 const ar: Copy = {
   title: "NoorAI Live", subtitle: "تابع الخطبة العربية بلغتك.", target: "لغة الترجمة",
   start: "ابدأ الاستماع", pause: "إيقاف مؤقت", resume: "استأنف الميكروفون", stop: "أوقف وأكمل",
+  restart: "ابدأ جلسة جديدة",
+  restartConfirm: "هل تريد إنهاء هذه الجلسة وبدء جلسة جديدة؟ سيحل نص الجلسة الجديدة محل النص الحالي على هذه الشاشة.",
   cancel: "ألغِ الصوت المتبقي", arabic: "أظهر النص العربي", auto: "تمرير تلقائي", copy: "انسخ الترجمة",
   copied: "تم النسخ", clear: "امسح النص", clearConfirm: "هل تريد مسح النص من هذه الشاشة؟",
   transcript: "النص المباشر", empty: "ستظهر الترجمة هنا أثناء الاستماع.",
