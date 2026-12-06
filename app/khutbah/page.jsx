@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { KhutbahTranslator } from "@/features/khutbah/KhutbahTranslator";
+import styles from "@/features/khutbah/translator.module.css";
 
 export const metadata = {
   title: "NoorAI Live — Khutbah Translator",
@@ -9,5 +10,9 @@ export const metadata = {
 
 export default function KhutbahPage() {
   if (process.env.NEXT_PUBLIC_KHUTBAH_ENABLED !== "true") notFound();
-  return <KhutbahTranslator />;
+  return (
+    <div className={styles.scrollArea}>
+      <KhutbahTranslator />
+    </div>
+  );
 }

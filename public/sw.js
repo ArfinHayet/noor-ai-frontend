@@ -20,7 +20,7 @@ self.addEventListener("fetch", (e) => {
   // Skip non-GET and browser-extension requests
   if (e.request.method !== "GET" || !e.request.url.startsWith("http")) return;
 
-  if (/\/api\/v1\/khutbah(?:\/|$)/.test(new URL(e.request.url).pathname)) return;
+  if (/\/api\/v1\/(?:admin\/)?khutbah(?:\/|$)/.test(new URL(e.request.url).pathname)) return;
 
   e.respondWith(
     fetch(e.request)

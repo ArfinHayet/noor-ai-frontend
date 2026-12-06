@@ -204,10 +204,16 @@ Start the Nest/Postgres browser fixture described in the backend README. Run
 NEXT_PUBLIC_KHUTBAH_ENABLED=true \
 NEXT_PUBLIC_KHUTBAH_API_BASE_URL=http://127.0.0.1:3148/api/v1 \
 NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA \
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:3148 \
+NEXT_PUBLIC_SUPABASE_ANON_KEY=fixture-public-key \
 npm run dev -- --hostname 127.0.0.1 --port 3147
 ```
 
 Run `npm run test:khutbah:browser` in another terminal. Restart the backend
 fixture between runs to reset its responses. The test uses a synthetic browser
 audio stream and exercises the real worklet, HTTP uploads, and transcript UI.
+It also opens the Khutba admin page with fixture authentication and checks a
+saved transcript and the session filters.
+Use `npm run test:khutbah:browser -- --admin-only` to verify the admin flow
+with a seeded session and without the synthetic microphone flow.
 Use `PLAYWRIGHT_EXECUTABLE_PATH` to select an installed Chromium executable.

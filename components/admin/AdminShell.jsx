@@ -11,6 +11,7 @@ const AdminSessionContext = createContext({ session: null });
 const ADMIN_NAV = [
   { href: "/admin", label: "Dashboard", icon: "pi-chart-bar" },
   { href: "/admin/chat-history", label: "Chat History", icon: "pi-comments" },
+  { href: "/admin/khutbah", label: "Khutba", icon: "pi-book" },
 ];
 
 export function useAdminSession() {
@@ -227,6 +228,7 @@ function AdminSidebar({ pathname, theme, onNavigate }) {
             <Link
               key={item.href}
               href={item.href}
+              aria-current={active ? "page" : undefined}
               onClick={onNavigate}
               style={{
                 minHeight: 42,
@@ -242,7 +244,7 @@ function AdminSidebar({ pathname, theme, onNavigate }) {
                 fontWeight: active ? 700 : 600,
               }}
             >
-              <i className={`pi ${item.icon}`} />
+              <i className={`pi ${item.icon}`} aria-hidden="true" />
               {item.label}
             </Link>
           );

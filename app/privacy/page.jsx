@@ -25,6 +25,7 @@ const CONTENT = {
         title: "Service Data",
         items: [
           "The app may use a generated user identifier to support chat sessions.",
+          "When Khutbah Translator shows the archive notice before you start, NoorAI admins can review your Arabic transcript and translation for up to 24 hours after the session ends. Your starting IP address, a pseudonymous browser reference, and session details are kept for up to 30 days. The archive stores text only.",
           "Prayer-time features may request timing data from the Noor AI backend.",
           "Public assets such as the manifest, sitemap, robots.txt, and llms.txt may be accessed by browsers and crawlers.",
         ],
@@ -59,6 +60,7 @@ const CONTENT = {
         title: "সেবা-সংক্রান্ত তথ্য",
         items: [
           "চ্যাট সেশন সমর্থনের জন্য অ্যাপ একটি জেনারেটেড user identifier ব্যবহার করতে পারে।",
+          "খুতবা অনুবাদ শুরুর আগে সংরক্ষণের বিজ্ঞপ্তি দেখানো হলে, সেশন শেষ হওয়ার পর ২৪ ঘণ্টা পর্যন্ত NoorAI-এর প্রশাসকেরা আরবি প্রতিলিপি ও অনুবাদ দেখতে পারবেন। সেশন শুরুর আইপি ঠিকানা, ব্রাউজারের একটি ছদ্মনামভিত্তিক শনাক্তকারী ও সেশনের তথ্য সর্বোচ্চ ৩০ দিন রাখা হয়। আর্কাইভে শুধু লেখা সংরক্ষিত হয়।",
           "নামাজের সময় ফিচার Noor AI ব্যাকএন্ড থেকে সময়সূচি ডেটা আনতে পারে।",
           "manifest, sitemap, robots.txt এবং llms.txt-এর মতো পাবলিক ফাইল ব্রাউজার ও ক্রলার দ্বারা অ্যাক্সেস হতে পারে।",
         ],
@@ -95,6 +97,7 @@ const CONTENT = {
         title: "سروس ڈیٹا",
         items: [
           "چیٹ سیشنز کے لیے ایپ ایک خودکار طور پر تیار کردہ user identifier استعمال کر سکتی ہے۔",
+          "اگر خطبہ مترجم شروع کرنے سے پہلے محفوظ کرنے کی اطلاع دکھائے تو NoorAI کے منتظمین سیشن ختم ہونے کے بعد ۲۴ گھنٹے تک عربی متن اور ترجمہ دیکھ سکتے ہیں۔ ابتدائی آئی پی پتہ، براؤزر کا عرفی شناختی حوالہ اور سیشن کی تفصیلات ۳۰ دن تک رکھی جاتی ہیں۔ آرکائیو میں صرف متن محفوظ ہوتا ہے۔",
           "نماز کے اوقات کا فیچر Noor AI بیک اینڈ سے اوقات کا ڈیٹا حاصل کر سکتا ہے۔",
           "manifest، sitemap، robots.txt اور llms.txt جیسی عوامی فائلوں تک براؤزرز اور کرالرز رسائی حاصل کر سکتے ہیں۔",
         ],
@@ -131,6 +134,7 @@ const CONTENT = {
         title: "بيانات الخدمة",
         items: [
           "قد يستخدم التطبيق معرّف مستخدم مولّدًا تلقائيًا لدعم جلسات المحادثة.",
+          "عندما يعرض مترجم الخطبة إشعار الحفظ قبل البدء، يمكن لمشرفي NoorAI مراجعة التفريغ العربي وترجمته لمدة تصل إلى ٢٤ ساعة بعد انتهاء الجلسة. يُحتفظ بعنوان IP عند البدء ومعرّف مستعار للمتصفح وبيانات الجلسة لمدة تصل إلى ٣٠ يومًا. يحتوي الأرشيف على النص فقط.",
           "قد تطلب ميزة مواقيت الصلاة بيانات التوقيت من خادم Noor AI.",
           "قد تصل المتصفحات وبرامج الزحف إلى الملفات العامة مثل manifest وsitemap وrobots.txt وllms.txt.",
         ],

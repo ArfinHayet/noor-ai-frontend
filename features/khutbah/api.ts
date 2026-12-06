@@ -1,7 +1,7 @@
 import { API_BASE_URL } from "@/lib/constants";
-import type { AudioConfig, ChunkResult, Gap, Session, SessionCredentials, TargetLanguage } from "./types";
+import type { AdminKhutbahFilters, AdminKhutbahSession, AudioConfig, ChunkResult, Gap, Session, SessionCredentials, TargetLanguage } from "./types";
 
-const base = `${(process.env.NEXT_PUBLIC_KHUTBAH_API_BASE_URL || API_BASE_URL).replace(/\/+$/, "")}/khutbah`;
+const base = (process.env.NEXT_PUBLIC_KHUTBAH_API_BASE_URL || API_BASE_URL).replace(/\/+$/, "");
 
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, readonly retryAfterMs = 0) { super(code); }
@@ -43,14 +43,16 @@ async function request<T>(
   }
 }
 
-const path = (credentials: SessionCredentials) => `/sessions/${encodeURIComponent(credentials.sessionId)}`;
+const path = (credentials: SessionCredentials) => `/khutbah/sessions/${encodeURIComponent(credentials.sessionId)}`;
 const REF_TOKEN_KEY = "noorai-khutbah-ref-token";
 
 export const khutbahApi = {
-  config: (signal: AbortSignal) => request<AudioConfig>("/config", {}, 8_000, signal),
-  create: (credentials: SessionCredentials, refToken: string, targetLanguage: TargetLanguage, captchaToken: string, retainTranscript: boolean, signal: AbortSignal) =>
-    request<Session>("/sessions", {
-      method: "POST", body: JSON.stringify({ sessionId: credentials.sessionId, refToken, sourceLanguage: "ar", targetLanguage, captchaToken, retainTranscript }),
+  config: (signal: AbortSignal) => request<AudioConfig>("/khutbah/config", {}, 8_000, signal),
+  create: (credentials: SessionCredentials, refToken: string, targetLanguage: TargetLanguage, captchaToken: string,
+    retainTranscript: boolean, adminArchiveNoticeVersion: AudioConfig["adminArchiveNoticeVersion"], signal: AbortSignal) =>
+    request<Session>("/khutbah/sessions", {
+      method: "POST", body: JSON.stringify({ sessionId: credentials.sessionId, refToken, sourceLanguage: "ar", targetLanguage,
+        captchaToken, retainTranscript, adminArchiveNoticeVersion: adminArchiveNoticeVersion ?? undefined }),
     }, 12_000, signal, credentials),
   upload: (credentials: SessionCredentials, form: FormData, timeout: number, signal: AbortSignal) =>
     request<ChunkResult>(path(credentials) + "/chunks", { method: "POST", body: form }, timeout, signal, credentials),
@@ -64,6 +66,17 @@ export const khutbahApi = {
     request<Session & { transcript: ChunkResult[]; afterSequence: number | null }>(
       path(credentials) + `?afterSequence=${cursor}`, {}, 10_000, signal, credentials,
     ),
+};
+
+export const adminKhutbahApi = {
+  search: (filters: AdminKhutbahFilters, accessToken: string, signal: AbortSignal) =>
+    request<{ items: AdminKhutbahSession[]; nextCursor: string | null }>("/admin/khutbah/sessions/search", {
+      method: "POST", body: JSON.stringify(filters), headers: { Authorization: `Bearer ${accessToken}` },
+    }, 10_000, signal),
+  transcript: (sessionId: string, afterSequence: number, accessToken: string, signal: AbortSignal) =>
+    request<{ session: AdminKhutbahSession; transcript: ChunkResult[]; afterSequence: number | null }>(
+      `/admin/khutbah/sessions/${encodeURIComponent(sessionId)}/transcript?afterSequence=${afterSequence}`,
+      { headers: { Authorization: `Bearer ${accessToken}` } }, 10_000, signal),
 };
 
 function randomToken() {

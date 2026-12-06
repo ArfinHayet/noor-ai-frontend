@@ -9,6 +9,7 @@ import { ApiError, khutbahApi } from "./api";
 import { translationCopy } from "./copy";
 import { HISTORY_KEY, LiveSession } from "./live-session";
 import type { QueueState } from "./queue";
+import { applyResult, closeUnresolved, formatTime, type TranscriptLine as Line } from "./transcript";
 import type { AudioConfig, ChunkResult, Gap, Segment, Session, SessionCredentials, SessionStatus, TargetLanguage } from "./types";
 import styles from "./translator.module.css";
 
@@ -16,30 +17,6 @@ const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const EMPTY_QUEUE: QueueState = { pendingMs: 0, pendingSince: null, processing: false, reconnecting: false, overflow: false };
 
 type Notice = { code: string; retryAt?: number };
-type Line = { kind: "segment"; segment: Segment } | { kind: "gap"; gap: Gap };
-
-export function applyResult(current: Map<string, Line>, result: ChunkResult) {
-  const next = new Map(current);
-  for (const segment of result.segments) next.set(segment.id, { kind: "segment", segment });
-  for (const gap of result.gaps ?? []) {
-    if (gap.reason !== "silence") next.set(`gap-${gap.firstSequence}`, { kind: "gap", gap });
-  }
-  return next;
-}
-
-function closeUnresolved(current: Map<string, Line>, id?: string) {
-  return new Map(Array.from(current, ([key, line]): [string, Line] => {
-    if (line.kind === "segment" && (key === id || line.segment.status === "provisional")) {
-      return [key, { kind: "segment", segment: { ...line.segment, status: "unclear" } }];
-    }
-    return [key, line];
-  }));
-}
-
-function formatTime(ms: number) {
-  const seconds = Math.max(0, Math.floor(ms / 1000));
-  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
-}
 
 const Subtitle = memo(function Subtitle({ segment, target, arabic, unclear }: {
   segment: Segment; target: AppLanguage; arabic: boolean; unclear: string;
@@ -205,7 +182,7 @@ export function KhutbahTranslator() {
       },
     });
     active.current = session;
-    void session.start(target.code, challenge, retain);
+    void session.start(target.code, challenge, retain, config.adminArchiveNoticeVersion);
   };
 
   async function copyTranscript() {
@@ -219,6 +196,12 @@ export function KhutbahTranslator() {
       if (copyTimer.current) clearTimeout(copyTimer.current);
       copyTimer.current = setTimeout(() => setCopied(false), 1800);
     } catch { setNotice({ code: "copy_error" }); }
+  }
+
+  function clearTranscript() {
+    if (!window.confirm(copy.clearConfirm)) return;
+    setLines(new Map());
+    try { sessionStorage.removeItem(HISTORY_KEY); } catch {}
   }
 
   const colors = {
@@ -267,6 +250,7 @@ export function KhutbahTranslator() {
         {canStart && (
           <>
             <p className={styles.secondary}>{copy.disclosure}</p>
+            {config?.adminArchiveNoticeVersion === 1 && <p className={styles.secondary}>{copy.archiveNotice}</p>}
             {config?.transcriptPersistence && (
               <label className={styles.check}><input type="checkbox" checked={retain} onChange={event => setRetain(event.target.checked)} />{copy.retain}</label>
             )}
@@ -317,6 +301,12 @@ export function KhutbahTranslator() {
             }} />{copy.auto}</label>
           </div>
         </div>
+        <div className={`${styles.controls} ${styles.transcriptActions}`}>
+          <button type="button" className={styles.primary} disabled={!lines.size} onClick={() => void copyTranscript()}>
+            {copied ? copy.copied : copy.copy}
+          </button>
+          <button type="button" disabled={!lines.size} onClick={clearTranscript}>{copy.clear}</button>
+        </div>
         <div
           className={styles.lines} ref={transcript} tabIndex={0} aria-label={copy.transcript}
           onScroll={event => {
@@ -332,15 +322,6 @@ export function KhutbahTranslator() {
                 {" "}{copy[line.gap.reason as Exclude<Gap["reason"], "silence">]}
               </p>
           )}
-        </div>
-        <div className={styles.controls}>
-          <button type="button" disabled={!lines.size} onClick={() => void copyTranscript()}>{copied ? copy.copied : copy.copy}</button>
-          <button type="button" disabled={!lines.size} onClick={() => {
-            if (window.confirm(copy.clearConfirm)) {
-              setLines(new Map());
-              try { sessionStorage.removeItem(HISTORY_KEY); } catch {}
-            }
-          }}>{copy.clear}</button>
         </div>
       </div>
 

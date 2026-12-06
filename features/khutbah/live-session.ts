@@ -1,7 +1,7 @@
 import { ApiError, getRefToken, khutbahApi, newCredentials } from "./api";
 import { openCapture, type Capture } from "./capture";
 import { ChunkQueue, runWithRetry, type QueueState } from "./queue";
-import type { ChunkResult, Gap, Session, SessionStatus, TargetLanguage } from "./types";
+import type { AudioConfig, ChunkResult, Gap, Session, SessionStatus, TargetLanguage } from "./types";
 
 export const HISTORY_KEY = "noorai-khutbah-session";
 
@@ -41,7 +41,7 @@ export class LiveSession {
 
   constructor(private readonly callbacks: Callbacks) {}
 
-  async start(target: TargetLanguage, challenge: string, retain: boolean) {
+  async start(target: TargetLanguage, challenge: string, retain: boolean, archiveNotice: AudioConfig["adminArchiveNoticeVersion"]) {
     const signal = this.aborter.signal;
     try {
       this.callbacks.status("requesting_permission");
@@ -50,7 +50,7 @@ export class LiveSession {
       const refToken = getRefToken();
       const requestStart = performance.now();
       this.creationRequested = true;
-      this.session = await runWithRetry(() => khutbahApi.create(this.credentials, refToken, target, challenge, retain, signal), 1, signal);
+      this.session = await runWithRetry(() => khutbahApi.create(this.credentials, refToken, target, challenge, retain, archiveNotice, signal), 1, signal);
       signal.throwIfAborted();
       if (this.session.status !== "active") throw new ApiError(410, "session_closed");
       if (this.session.retainTranscript) {

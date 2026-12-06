@@ -16,6 +16,7 @@ export interface AudioConfig {
   maxWavBytes: number;
   silenceDetection: boolean;
   transcriptPersistence: boolean;
+  adminArchiveNoticeVersion: 1 | null;
 }
 
 export interface Segment {
@@ -68,4 +69,25 @@ export interface AudioWindow {
   endTimeMs: number;
   overlapDurationMs: number;
   wav: ArrayBuffer | null;
+}
+
+export interface AdminKhutbahSession {
+  sessionId: string;
+  khutbaRefId: string | null;
+  ipAddress: string | null;
+  targetLanguage: string;
+  startedAt: string;
+  endedAt: string | null;
+  status: Session["status"];
+  recordedDurationMs: number;
+  transcriptStatus: "available" | "expired" | "not_archived";
+  transcriptExpiresAt: string | null;
+}
+
+export interface AdminKhutbahFilters {
+  ipAddress?: string;
+  khutbaRefId?: string;
+  sessionId?: string;
+  status?: Session["status"];
+  cursor?: string;
 }
