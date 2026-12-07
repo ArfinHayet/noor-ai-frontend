@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { useAppShell } from "@/components/AppShell";
 import { useChat } from "@/context/ChatContext";
 import { useLocale } from "@/context/LocaleContext";
@@ -138,6 +139,48 @@ function ChatContent() {
                 </button>
               ))}
             </div>
+            {process.env.NEXT_PUBLIC_KHUTBAH_ENABLED === "true" && (
+              <aside
+                aria-label={t("khutbahAnnouncementTitle")}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  flexWrap: "wrap",
+                  gap: 12,
+                  margin: "20px auto 0",
+                  maxWidth: 520,
+                  padding: "12px 16px",
+                  border: `1px solid ${theme.borderMed}`,
+                  borderRadius: 12,
+                  background: theme.accentBg,
+                  textAlign: "start",
+                }}
+              >
+                <div style={{ flex: "1 1 15rem", minWidth: 0 }}>
+                  <strong style={{ color: theme.text }}>{t("khutbahAnnouncementTitle")}</strong>
+                  <p style={{ margin: "4px 0 0", color: theme.textSec, fontSize: 13 }}>
+                    {t("khutbahAnnouncementDescription")}
+                  </p>
+                </div>
+                <Link
+                  href="/khutbah"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    minHeight: 44,
+                    paddingInline: 14,
+                    border: `1px solid ${theme.accent}`,
+                    borderRadius: 8,
+                    color: theme.accent,
+                    fontSize: 14,
+                    fontWeight: 600,
+                  }}
+                >
+                  {t("khutbahAnnouncementAction")}
+                </Link>
+              </aside>
+            )}
           </div>
         )}
 

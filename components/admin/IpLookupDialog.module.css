@@ -1,0 +1,57 @@
+button.ipButton[aria-haspopup="dialog"] {
+  padding: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ip-link);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.dialog {
+  width: min(35rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ip-border);
+  border-radius: 8px;
+  background: var(--ip-panel);
+  color: var(--ip-text);
+  box-shadow: var(--ip-shadow);
+}
+
+.dialog::backdrop { background: rgb(15 23 42 / 52%); }
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ip-border);
+  background: var(--ip-surface);
+}
+
+.dialog .header h2 { margin: 0; font-size: 1rem; }
+.header p { margin: 3px 0 0; color: var(--ip-muted); font-size: .75rem; overflow-wrap: anywhere; }
+.dialog .close {
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--ip-border);
+  border-radius: 8px;
+  background: var(--ip-panel);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: .8125rem;
+}
+.content { padding: 16px; }
+.content p { margin: 0; color: var(--ip-muted); font-size: .8125rem; }
+.content p[role="alert"] { color: var(--ip-text); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: 10px; margin: 0; }
+.fields > div { padding: 12px; border: 1px solid var(--ip-border); border-radius: 8px; background: var(--ip-surface); }
+.fields dt { color: var(--ip-muted); font-size: .75rem; }
+.fields dd { margin: 4px 0 0; font-size: .875rem; font-weight: 700; overflow-wrap: anywhere; }

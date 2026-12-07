@@ -7,6 +7,7 @@ import { adminKhutbahApi } from "@/features/khutbah/api";
 import { translationCopy } from "@/features/khutbah/copy";
 import { formatTime, orderedTranscript } from "@/features/khutbah/transcript";
 import { TARGET_LANGUAGES } from "@/lib/languages";
+import { IpLookupButton, IpLookupDialog } from "./IpLookupDialog";
 import styles from "./KhutbahHistoryPanel.module.css";
 
 const EMPTY_FILTERS = { ipAddress: "", khutbaRefId: "", sessionId: "", status: "" };
@@ -116,6 +117,7 @@ export function KhutbahHistoryPanel() {
   const [query, setQuery] = useState(INITIAL_QUERY);
   const [list, setList] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [selectedIp, setSelectedIp] = useState(null);
   const loading = list?.query !== query || list?.token !== token;
   const { rows, nextCursor, error } = loading ? { rows: [], nextCursor: null, error: "" } : list;
 
@@ -143,6 +145,7 @@ export function KhutbahHistoryPanel() {
   const colors = {
     "--kh-admin-background": theme.bgSec, "--kh-admin-text": theme.text, "--kh-admin-muted": theme.textSec,
     "--kh-admin-border": theme.borderMed, "--kh-admin-accent": theme.accent, "--kh-admin-accent-bg": theme.accentBg,
+    "--ip-link": theme.accent,
   };
   return (
     <section className={styles.panel} style={colors}>
@@ -182,7 +185,11 @@ export function KhutbahHistoryPanel() {
               <td>{STATUS_LABELS[row.status]}</td>
               <td>{formatTime(row.recordedDurationMs)}</td>
               <td>{TARGET_LANGUAGES.find(({ code }) => code === row.targetLanguage)?.label ?? row.targetLanguage}</td>
-              <td className={styles.identity}>{row.ipAddress ?? "Unavailable"}</td>
+              <td className={styles.identity}>
+                {row.ipAddress
+                  ? <IpLookupButton ip={row.ipAddress} onClick={() => setSelectedIp(row.ipAddress)} />
+                  : <span className={styles.muted}>Unavailable</span>}
+              </td>
               <td className={styles.identity}>{row.khutbaRefId ?? "Unavailable"}</td>
               <td className={styles.identity}>{row.sessionId}</td>
               <td>{row.transcriptStatus === "available"
@@ -200,6 +207,7 @@ export function KhutbahHistoryPanel() {
           onClick={() => setQuery(current => ({ ...current, cursors: [...current.cursors, nextCursor] }))}>Next</button>
       </nav>}
       {selected && token && <TranscriptDialog row={selected} token={token} onDismiss={() => setSelected(null)} />}
+      {selectedIp && token && <IpLookupDialog ip={selectedIp} onDismiss={() => setSelectedIp(null)} />}
     </section>
   );
 }

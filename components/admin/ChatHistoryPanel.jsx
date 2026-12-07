@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ADMIN_MESSAGE_LOGS_URL } from "@/lib/constants";
 import { useTheme } from "@/context/ThemeContext";
 import { useAdminSession } from "@/components/admin/AdminShell";
+import { IpLookupButton, IpLookupDialog } from "./IpLookupDialog";
 
 const PAGE_SIZE = 20;
 
@@ -170,13 +171,7 @@ export function ChatHistoryPanel() {
   const [logsLoading, setLogsLoading] = useState(false);
   const [logsError, setLogsError] = useState("");
   const [expandedContent, setExpandedContent] = useState(null);
-  const [ipLookup, setIpLookup] = useState({
-    ip: "",
-    loading: false,
-    error: "",
-    data: null,
-  });
-  const isIpLookupOpen = Boolean(ipLookup.loading || ipLookup.error || ipLookup.data);
+  const [selectedIp, setSelectedIp] = useState(null);
 
   const queryString = useMemo(() => {
     const params = new URLSearchParams({
@@ -244,59 +239,16 @@ export function ChatHistoryPanel() {
     setAppliedFilters({ userId: "", ipAddress: "" });
   };
 
-  const closeIpLookup = useCallback(() => {
-    setIpLookup({ ip: "", loading: false, error: "", data: null });
-  }, []);
-
   useEffect(() => {
-    if (!expandedContent && !isIpLookupOpen) return undefined;
+    if (!expandedContent) return undefined;
 
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        if (expandedContent) {
-          setExpandedContent(null);
-        } else {
-          closeIpLookup();
-        }
-      }
+      if (event.key === "Escape") setExpandedContent(null);
     };
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [closeIpLookup, expandedContent, isIpLookupOpen]);
-
-  const lookupIpAddress = async (ip) => {
-    if (!ip) return;
-
-    setIpLookup({ ip, loading: true, error: "", data: null });
-
-    try {
-      const response = await fetch(`https://ipapi.co/${encodeURIComponent(ip)}/json/`);
-      const data = await response.json().catch(() => null);
-
-      if (!response.ok || data?.error) {
-        throw new Error(data?.reason || data?.message || "Unable to look up this IP address.");
-      }
-
-      setIpLookup({
-        ip,
-        loading: false,
-        error: "",
-        data: {
-          country: data.country_name || data.country || "-",
-          city: data.city || "-",
-          isp: data.org || data.asn || data.network || "-",
-        },
-      });
-    } catch (error) {
-      setIpLookup({
-        ip,
-        loading: false,
-        error: error.message || "Unable to look up this IP address.",
-        data: null,
-      });
-    }
-  };
+  }, [expandedContent]);
 
   const inputStyle = {
     width: "100%",
@@ -335,7 +287,7 @@ export function ChatHistoryPanel() {
   };
 
   return (
-    <section style={{ width: "100%", maxWidth: 1180, minWidth: 0, margin: "0 auto", display: "grid", gap: 16 }}>
+    <section style={{ width: "100%", maxWidth: 1180, minWidth: 0, margin: "0 auto", display: "grid", gap: 16, "--ip-link": theme.accent }}>
       <style>{`
         .admin-filter-input::placeholder { color: ${theme.textTer}; opacity: 1; }
         .admin-table-scroll {
@@ -440,23 +392,7 @@ export function ChatHistoryPanel() {
                     <td style={{ padding: 14, fontSize: 12, color: theme.textSec, whiteSpace: "nowrap" }}>{formatDate(log.createdAt)}</td>
                     <td style={{ padding: 14, fontSize: 12, maxWidth: 180, wordBreak: "break-all" }}>{log.userId}</td>
                     <td style={{ padding: 14, fontSize: 12, whiteSpace: "nowrap" }}>
-                      <button
-                        type="button"
-                        onClick={() => lookupIpAddress(log.ipAddress)}
-                        style={{
-                          border: "none",
-                          background: "transparent",
-                          color: theme.accent,
-                          cursor: "pointer",
-                          font: "inherit",
-                          padding: 0,
-                          textDecoration: "underline",
-                          textUnderlineOffset: 3,
-                        }}
-                        title="Look up IP location and ISP"
-                      >
-                        {log.ipAddress}
-                      </button>
+                      <IpLookupButton ip={log.ipAddress} onClick={() => setSelectedIp(log.ipAddress)} />
                     </td>
                     <td style={{ padding: 14, fontSize: 12 }}>{log.source}</td>
                     <MessageCell
@@ -502,91 +438,7 @@ export function ChatHistoryPanel() {
         </div>
       </footer>
 
-      {isIpLookupOpen && (
-        <div
-          role="presentation"
-          onClick={closeIpLookup}
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 50,
-            background: "rgba(15, 23, 42, 0.52)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 18,
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="ip-lookup-modal-title"
-            onClick={(event) => event.stopPropagation()}
-            style={{
-              width: "min(560px, 100%)",
-              background: theme.bgSec,
-              border: `1px solid ${theme.border}`,
-              borderRadius: 8,
-              boxShadow: theme.shadow,
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-                padding: "14px 16px",
-                borderBottom: `1px solid ${theme.border}`,
-                background: theme.bgTer,
-              }}
-            >
-              <div>
-                <h2 id="ip-lookup-modal-title" style={{ fontSize: 16, margin: 0 }}>
-                  IP address lookup
-                </h2>
-                <div style={{ fontSize: 12, color: theme.textSec, marginTop: 3 }}>{ipLookup.ip}</div>
-              </div>
-              <button
-                type="button"
-                onClick={closeIpLookup}
-                style={{ ...secondaryButtonStyle, minHeight: 32, padding: "0 10px" }}
-              >
-                Close
-              </button>
-            </div>
-
-            <div style={{ padding: 16 }}>
-              {ipLookup.loading && <div style={{ fontSize: 13, color: theme.textSec }}>Looking up IP details...</div>}
-              {ipLookup.error && <div style={{ fontSize: 13, color: "#e11d48" }}>{ipLookup.error}</div>}
-              {ipLookup.data && (
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                  {[
-                    ["Country", ipLookup.data.country],
-                    ["City", ipLookup.data.city],
-                    ["ISP", ipLookup.data.isp],
-                  ].map(([label, value]) => (
-                    <div
-                      key={label}
-                      style={{
-                        flex: "1 1 150px",
-                        border: `1px solid ${theme.border}`,
-                        borderRadius: 8,
-                        background: theme.bgTer,
-                        padding: 12,
-                      }}
-                    >
-                      <div style={{ fontSize: 11, color: theme.textTer, marginBottom: 4 }}>{label}</div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: theme.text }}>{value}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      {selectedIp && <IpLookupDialog ip={selectedIp} onDismiss={() => setSelectedIp(null)} />}
 
       {expandedContent && (
         <div
