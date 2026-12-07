@@ -1,6 +1,7 @@
 "use client";
 
-import { memo, useCallback, useEffect, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties } from "react";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties } from "react";
 import { useLocale } from "@/context/LocaleContext";
 import { useTheme } from "@/context/ThemeContext";
 import { TurnstileWidget } from "@/components/security/TurnstileWidget";
@@ -34,6 +35,55 @@ function IconButton({ icon, label, primary, ...props }: IconButtonProps) {
     >
       <i className={`pi pi-${icon} ${styles.actionIcon}`} aria-hidden="true" />
     </button>
+  );
+}
+
+function RestartDialog({ copy, onDismiss, onConfirm }: {
+  copy: ReturnType<typeof translationCopy>;
+  onDismiss: () => void;
+  onConfirm: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const isPresent = useIsPresent();
+  const reduceMotion = useReducedMotion();
+
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    element.showModal();
+    return () => element.close();
+  }, []);
+
+  const hidden = reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.97 };
+
+  return (
+    <dialog
+      ref={dialog}
+      className={styles.restartDialog}
+      data-closing={!isPresent}
+      role="alertdialog"
+      aria-labelledby="khutbah-restart-title"
+      aria-describedby="khutbah-restart-description"
+      onCancel={event => {
+        event.preventDefault();
+        if (isPresent) onDismiss();
+      }}
+    >
+      <motion.div
+        className={styles.restartPanel}
+        initial={reduceMotion ? false : hidden}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={hidden}
+        transition={{ duration: reduceMotion ? 0 : 0.18, ease: "easeOut" }}
+      >
+        <h2 id="khutbah-restart-title">{copy.restart}</h2>
+        <p id="khutbah-restart-description">{copy.restartConfirm}</p>
+        <div className={`${styles.controls} ${styles.dialogActions}`}>
+          <button type="button" onClick={() => { if (isPresent) onDismiss(); }}>{copy.dismiss}</button>
+          <button type="button" className={styles.primary} onClick={() => { if (isPresent) onConfirm(); }}>{copy.restartAction}</button>
+        </div>
+      </motion.div>
+    </dialog>
   );
 }
 
@@ -75,6 +125,7 @@ export function KhutbahTranslator() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [challenge, setChallenge] = useState("");
   const [reset, setReset] = useState(0);
+  const [showRestartDialog, setShowRestartDialog] = useState(false);
   const [restartRequested, setRestartRequested] = useState(false);
   const [retain, setRetain] = useState(false);
   const [showArabic, setShowArabic] = useState(false);
@@ -157,6 +208,7 @@ export function KhutbahTranslator() {
   }, [lines, autoScroll, showArabic]);
 
   const canStart = status === "idle" || status === "completed" || status === "error";
+  const canRestart = status === "listening" || status === "paused";
   const busy = !canStart;
   const begin = useCallback(() => {
     if (starting.current || active.current || !config || !target || !challenge || !online) return;
@@ -186,6 +238,7 @@ export function KhutbahTranslator() {
       finish: result => {
         if (!stillCurrent()) return;
         setLines(current => closeUnresolved(current, result?.unresolvedSegmentId));
+        setShowRestartDialog(false);
         setChallenge("");
         setReset(current => current + 1);
         if (!result) setRestartRequested(false);
@@ -217,8 +270,9 @@ export function KhutbahTranslator() {
   }, [begin, challenge, online, restartRequested, status]);
 
   function restartSession() {
+    setShowRestartDialog(false);
     const session = active.current;
-    if (!session || !window.confirm(copy.restartConfirm)) return;
+    if (!session || !canRestart || !online) return;
     setRestartRequested(true);
     void session.stop();
   }
@@ -323,10 +377,10 @@ export function KhutbahTranslator() {
           {status === "paused" && (
             <IconButton icon="play" label={copy.resume} primary onClick={() => { setNotice(null); void active.current?.resume(); }} />
           )}
-          {(status === "listening" || status === "paused") && (
+          {canRestart && (
             <>
               <IconButton icon="stop-circle" label={copy.stop} onClick={() => void active.current?.stop()} />
-              <IconButton icon="replay" label={copy.restart} onClick={restartSession} disabled={!online} />
+              <IconButton icon="replay" label={copy.restart} onClick={() => setShowRestartDialog(true)} disabled={!online} />
             </>
           )}
           {(status === "stopping" || status === "requesting_permission" || status === "initializing") &&
@@ -382,6 +436,11 @@ export function KhutbahTranslator() {
         <p>{copy.disclaimer}</p>
         <p>{copy.guidance}</p>
       </footer>
+      <AnimatePresence>
+        {showRestartDialog && canRestart && (
+          <RestartDialog copy={copy} onDismiss={() => setShowRestartDialog(false)} onConfirm={restartSession} />
+        )}
+      </AnimatePresence>
     </section>
   );
 }

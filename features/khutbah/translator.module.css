@@ -62,6 +62,39 @@
   border-radius: .75rem;
 }
 .actionIcon { font-size: 1.625rem; }
+.restartDialog {
+  inline-size: min(27rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--kh-text);
+  overflow: visible;
+}
+.restartDialog::backdrop {
+  background: rgb(12 22 24 / 58%);
+  transition: opacity .18s ease-out;
+}
+.restartDialog[data-closing="true"]::backdrop { opacity: 0; }
+@starting-style {
+  .restartDialog[open]::backdrop { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .restartDialog::backdrop { transition: none; }
+}
+.restartPanel {
+  max-block-size: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: clamp(1rem, 4vw, 1.5rem);
+  border: 1px solid var(--kh-border);
+  border-radius: 1rem;
+  background: var(--kh-panel);
+  box-shadow: 0 1rem 3rem rgb(12 22 24 / 22%);
+}
+.restartPanel h2 { font-size: 1.2rem; line-height: 1.35; margin: 0; }
+.restartPanel p { color: var(--kh-muted); line-height: 1.6; margin: .65rem 0 1.25rem; }
+.dialogActions { justify-content: flex-end; gap: .5rem; }
 .clock { display: grid; gap: .2rem; justify-items: end; }
 .clock .time { font-size: clamp(1.45rem, 4vw, 2rem); font-weight: 700; color: var(--kh-text); line-height: 1.1; }
 .status { display: flex; align-items: center; gap: .4rem; font-size: .875rem; }
