@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
+import Link from "next/link";
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties } from "react";
 import { useLocale } from "@/context/LocaleContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -341,8 +342,12 @@ export function KhutbahTranslator() {
 
         {canStart && (
           <>
-            <p className={styles.secondary}>{copy.disclosure}</p>
-            {config?.adminArchiveNoticeVersion === 1 && <p className={styles.secondary}>{copy.archiveNotice}</p>}
+            <p className={styles.secondary}>
+              {copy.disclosure}
+              {config?.adminArchiveNoticeVersion === 1 && (
+                <> <Link className={styles.privacyLink} href="/privacy" target="_blank" rel="noopener noreferrer">{copy.archivePrivacyLink}</Link></>
+              )}
+            </p>
             {config?.transcriptPersistence && (
               <label className={styles.check}><input type="checkbox" checked={retain} onChange={event => setRetain(event.target.checked)} />{copy.retain}</label>
             )}

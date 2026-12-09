@@ -177,7 +177,11 @@ async function checkListening() {
   await language.locator('option[value="ur"]').waitFor({ state: "attached" });
   assert.deepEqual(await language.locator("option").evaluateAll(options => options.map(option => option.value)), ["bn", "en", "ur"]);
   assert.equal(await language.inputValue(), "en");
-  await page.getByText(/admins can review your Arabic transcript and translation for 24 hours/).waitFor();
+  const privacyLink = page.getByRole("link", { name: "Archiving and data retention", exact: true });
+  await privacyLink.waitFor();
+  assert.equal(await privacyLink.getAttribute("href"), "/privacy");
+  assert.equal(await privacyLink.getAttribute("target"), "_blank");
+  assert.equal(await page.getByText(/admins can review your Arabic transcript and translation for 24 hours/).count(), 0);
   await language.selectOption("ur");
   await page.getByText("Show Arabic", { exact: true }).click();
   const [sessionRequest] = await Promise.all([
